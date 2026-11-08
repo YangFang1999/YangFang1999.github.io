@@ -1,3 +1,5 @@
+// 路由表：一条路由 = 一个"窗口"（桌面隐喻的基础）。afterEach 负责窗口标题（document.title）
+// 与未知路由兜底（重定向回桌面并触发蓝屏彩蛋）。
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { notes } from '../data/notes';
 

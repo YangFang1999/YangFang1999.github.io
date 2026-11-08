@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 控制面板：7 大分类的浏览入口卡片（图标/配色取自 data/categories.ts 单一来源），兼桌面主题等系统设置。
 import { useRouter } from 'vue-router';
 import Window from '../components/Window.vue';
 import { desktopTheme, setTheme, THEMES, type DesktopTheme } from '../settings';

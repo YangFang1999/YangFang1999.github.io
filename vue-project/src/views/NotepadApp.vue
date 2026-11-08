@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 记事本：文本编辑 + 自动草稿（notepad-draft，未保存内容跨会话恢复）+ 关闭前确认。
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import Window from '../components/Window.vue';
 import { closeWindows } from '../winNav';

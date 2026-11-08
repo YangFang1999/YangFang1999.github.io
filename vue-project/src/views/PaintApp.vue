@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 画图：Win98 画板——画布涂鸦、调色与工具栏，支持导出 PNG。
 import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import Window from '../components/Window.vue';
 import { closeWindows } from '../winNav';

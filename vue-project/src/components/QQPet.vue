@@ -403,7 +403,10 @@ function startFling(vx: number, vyUp: number): void {
   flingRAF = requestAnimationFrame(flingFrame);
 }
 
+// 抛掷后的自由飞行：rAF 逐帧调 stepFling 做抛物线 + 弹跳模拟，落地停下后返回 true 收尾
 function flingFrame(now: number): void {
+  // dt = 本帧距上帧的秒数（封顶 0.033s：标签页切回来时 rAF 会有大间隔，
+  // 不封顶的话企鹅会按"消失了半秒"一步飞出屏幕）
   const dt = Math.min(0.033, (now - flingLast) / 1000);
   flingLast = now;
   if (!stepFling(dt)) flingRAF = requestAnimationFrame(flingFrame);
@@ -829,18 +832,21 @@ function updateDragAffordances(bottomNow: number): void {
   }
 }
 
+// 松手瞬间的"投掷初速度"：从最近 ~60ms 的指针轨迹里取首尾样本算平均速度（px/秒）。
+// 用一小段窗口而不是最后两个点，是为了抹掉手抖的毛刺，让抛掷手感稳定。
 function dragVelocity(): { x: number; y: number } {
   if (velBuf.length < 2) return { x: 0, y: 0 };
   const last = velBuf[velBuf.length - 1];
   // 急停后停顿再松手：末尾样本已过期，不能拿旧速度当松手速度（否则静止松手也起飞）
   if (performance.now() - last.t > 100) return { x: 0, y: 0 };
+  // first = 窗口里最早的那个"距现在 ≥60ms"的样本（越旧越往前找，一停就 break）
   let first = velBuf[0];
   for (const s of velBuf) {
     if (last.t - s.t >= 60) first = s;
     else break;
   }
   const dt = (last.t - first.t) / 1000;
-  if (dt < 0.016) return { x: 0, y: 0 };
+  if (dt < 0.016) return { x: 0, y: 0 };   // 时间窗口太短（几乎没动）→ 没有速度
   return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
 }
 

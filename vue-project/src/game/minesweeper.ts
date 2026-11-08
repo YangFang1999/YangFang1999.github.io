@@ -128,6 +128,8 @@ export class Minesweeper {
     return 'ok';
   }
 
+  /** 泛洪翻开：从点击格扩散——空格（adj=0）周围没有数字，所以把它相邻的格全部继续翻开，
+   *  直到被数字格挡住；用栈代替递归，大棋盘也不会爆调用栈 */
   private floodReveal(x: number, y: number): void {
     const stack: Array<[number, number]> = [[x, y]];
     while (stack.length) {

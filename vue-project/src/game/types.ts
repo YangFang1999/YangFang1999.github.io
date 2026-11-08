@@ -1,3 +1,4 @@
+// 飞机大战的类型定义：游戏状态、敌机种类、道具、移动模式与实体结构（引擎与视图共用）。
 export type GameState = 'menu' | 'playing' | 'paused' | 'gameover';
 export type EnemyType = 'small' | 'medium' | 'large' | 'elite' | 'boss';
 export type PowerUpType = 'doubleFire' | 'shield' | 'speed' | 'heal';

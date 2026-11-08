@@ -300,7 +300,10 @@ function cmdCalc(expr: string): void {
     else { push(`表达式无效（不认识 "${ch}"）。支持 + - * / % 和括号。`, '#ff8080'); return; }
   }
   if (!toks.length) { push('表达式无效。', '#ff8080'); return; }
-  // 递归下降求值：expr = term (+|- term)*，term = unary (*|/|% unary)*
+  // 递归下降求值：运算优先级不用运算符表，而是靠"函数调用层级"天然表达——
+  //   expr1（加减，最低优先级）→ term（乘除余）→ unary（正负号）→ primary（数字/括号）
+  // 每层只认自己的运算符，其余交给更内层；括号在 primary 里递回 expr1，于是"括号里是完整表达式"免费获得。
+  // p 是游标：peek() 只看不消费，消费 = p++。任何一层发现非法结构就置 bad，各层收到后立即停。
   let p = 0;
   let bad = false;
   const peek = (): Tok | undefined => toks[p];
@@ -352,10 +355,12 @@ function cmdCalc(expr: string): void {
     return v;
   };
   const val = expr1();
+  // p !== toks.length：表达式读完了但游标没走到头（如 "1)" 括号多出）→ 也是非法
   if (bad || p !== toks.length || !isFinite(val)) {
     push('表达式无效。支持 + - * / % 和括号，除数不能为 0。', '#ff8080');
     return;
   }
+  // toPrecision(12)：抹掉浮点运算的尾巴（0.1+0.2 → 0.3）；超大数转科学计数法
   const out = Math.abs(val) < 1e15 ? String(parseFloat(val.toPrecision(12))) : val.toExponential(6);
   push(` ${s} = ${out}`, '#ffd34d');
 }
@@ -595,6 +600,7 @@ function tabComplete(): void {
   const cmd = (parts[0] ?? '').toLowerCase();
 
   let pool: string[] = [];
+  // 还在敲第一个词（整行没有空格）→ 候选是命令名；否则按当前命令决定参数候选
   if (parts.length === 1) {
     pool = COMMANDS;
   } else if (cmd === 'open' || cmd === 'type') {
@@ -634,6 +640,8 @@ function onKeydown(e: KeyboardEvent): void {
   } else if (e.key === 'ArrowUp') {
     e.preventDefault();
     if (!history.value.length) return;
+    // historyIdx = -1 表示"还没进入历史浏览"；第一次按 ↑ 直接跳到最近一条，
+    // 之后继续往上翻（Math.max 防止翻过头）
     historyIdx.value = historyIdx.value < 0
       ? history.value.length - 1
       : Math.max(0, historyIdx.value - 1);
@@ -641,6 +649,7 @@ function onKeydown(e: KeyboardEvent): void {
   } else if (e.key === 'ArrowDown') {
     e.preventDefault();
     if (historyIdx.value < 0) return;
+    // 往回翻；翻过最新一条就退出历史浏览（清空输入框，回到"正在输入"状态）
     historyIdx.value++;
     if (historyIdx.value >= history.value.length) { historyIdx.value = -1; input.value = ''; }
     else input.value = history.value[historyIdx.value];

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 任务栏：开始按钮与开始菜单（全部程序入口）、窗口时间线按钮（点击=时间线回退，再点=最小化）、托盘与时钟。
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 const isStartMenuOpen = ref(false);

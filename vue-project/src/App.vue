@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// 根组件：Win98 桌面外壳。持有窗口"时间线注册表"（openWindows）——任务栏交互、
+// 开始菜单、系统属性、屏保、全局快捷键与防复活路由守卫都集中在这里；
+// 各窗口内容由 router-view 挂载的视图自己渲染（视图通过 winNav 的 closeWindows 关窗）。
 import { ref, watch, computed, provide, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import DesktopIcon from './components/DesktopIcon.vue';
@@ -254,6 +257,11 @@ const onDocClick = (e: MouseEvent): void => {
 
 watch(() => route.fullPath, () => {
   const newPath = route.path;
+  // vue-router 每次导航都会在 history.state 里记录 position（本条历史在栈中的序号）。
+  // 对比上一次的 position 就能识别这次路由变化是谁发起的：
+  //   pos <  last  → 后退键（往栈底走）
+  //   pos >  last+1 → 前进/跳变（正常 push 恰好是 last+1，不算跳变）
+  //   popNav（popstate 事件）兜底捕捉"前进一格"的合法前进——纯 push 没有这个事件
   const pos = (window.history.state as { position?: number } | null)?.position ?? null;
   const backPop = lastNavPos !== null && pos !== null && pos < lastNavPos;
   const skipFwd = lastNavPos !== null && pos !== null && pos > lastNavPos + 1;
@@ -261,7 +269,11 @@ watch(() => route.fullPath, () => {
   const wasPop = popNav || backPop || skipFwd;
   popNav = false;
   const basePath = newPath.split('?')[0];
-  if (wasPop && basePath !== '/' && !openWindows.value.some(w => w.path === basePath)) {
+  // 已知窗口匹配：精确 path，或"同一窗口家族"——/notes/* 都属于 note 窗口
+  // （文章 A → 互链 → 文章 B 后按浏览器后退，应回到 A 而不是被守卫弹回桌面）
+  const known = openWindows.value.some(w =>
+    w.path === basePath || (basePath.startsWith('/notes/') && w.id === 'note'));
+  if (wasPop && basePath !== '/' && !known) {
     router.replace('/');
     return;
   }
@@ -291,11 +303,11 @@ watch(() => route.fullPath, () => {
   }
   else if (newPath === '/computer') add('computer', '我的电脑', 'fa fa-desktop', '/computer');
   else if (newPath === '/all-notes') add('docs', '我的文章', 'fa fa-folder-open', '/all-notes');
-  else if (newPath === '/categories') add('categories', '分类', 'fa fa-cog', '/categories');
+  else if (newPath === '/categories') add('categories', '控制面板', 'fa fa-cog', '/categories');
   else if (newPath.startsWith('/notes/')) {
     const noteId = route.params.id as string;
     const note = notes.find(n => n.id === noteId);
-    add('note', note ? note.title : 'Note', 'fa fa-file-text-o', `/notes/${noteId}`);
+    add('note', note ? note.title : '文章未找到', 'fa fa-file-text-o', `/notes/${noteId}`);
   }
   else if (newPath === '/airplane') add('airplane', '飞机大战', 'fa fa-fighter-jet', '/airplane');
   else if (newPath === '/survivors') add('survivor', '桌面保卫战', 'fa fa-shield', '/survivors');

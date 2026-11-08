@@ -1,3 +1,4 @@
+// 应用入口：创建并挂载 Vue 应用。import 顺序有讲究——giscusCapture 必须在 router 之前加载。
 import { createApp } from 'vue'
 import 'font-awesome/css/font-awesome.min.css'
 import './style.css'

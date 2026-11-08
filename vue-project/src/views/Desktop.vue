@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 桌面：图标网格（可拖动换位、位置持久化）、右键菜单、回收站入口与欢迎窗口（每个浏览器会话只出现一次）。
 import { ref, inject, watch, computed, onMounted, type ComputedRef } from 'vue';
 import Window from '../components/Window.vue';
 import { notes } from '../data/notes';

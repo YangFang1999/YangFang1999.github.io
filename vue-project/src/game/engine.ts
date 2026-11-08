@@ -208,15 +208,18 @@ export class AirplaneGame {
   }
 
   // ============ 主循环（delta-time） ============
-
+  // 所有速度/计时都以"帧"为单位配置（60fps 基准），dt = 本帧实际耗时折算成"60fps 标准帧数"。
+  // 这样高刷屏（144Hz dt≈0.42）和掉帧（dt=3）下游戏速度一致，不会"高刷屏跑得快"。
   private tick = (now: number): void => {
     if (!this.running) return;
 
     let dt: number;
     if (this.lastTime === null) {
-      dt = 1;
+      dt = 1;   // 首帧没有上一帧可比，按标准 1 帧走
     } else {
       dt = ((now - this.lastTime) / (1000 / 60));
+      // 下限 0.25：防 dt≈0 的连续帧让计时器僵死；上限 MAX_DT：标签页切回来时
+      // 一次性补算半分钟的移动会把玩家瞬移出屏幕，超长的帧按上限截断
       dt = Math.max(0.25, Math.min(MAX_DT, dt));
     }
     this.lastTime = now;
@@ -252,6 +255,7 @@ export class AirplaneGame {
 
     this.updatePlayer(dt);
 
+    // 各类限时buff按帧数倒计时；火力强化到期后回落到 1 级（保留的其他永久成长见 PERM）
     if (G.player.invincible > 0) G.player.invincible -= dt;
     if (G.doubleFireTimer > 0) G.doubleFireTimer -= dt;
     else G.doubleFireLevel = 1;
@@ -275,6 +279,8 @@ export class AirplaneGame {
   private updatePlayer(dt: number): void {
     const permSpeedBonus = Math.min(PERM.maxSpeedBonus, Math.floor(G.permKills / PERM.speedPerKills) * PERM.speedStep);
     const spd = (G.player.speed + permSpeedBonus) * (G.speedTimer > 0 ? POWERUP.speedMult : 1);
+    // 操控方式自动切换：1 秒内（60 帧）动过指针就用指针跟随，否则回落到键盘方向键——
+    // 两种输入可以随时无缝互换，不用手动切换
     const usingPointer = G.pointerActive && (G.frameCount - G.pointerLastFrame) < 60;
     if (usingPointer) {
       const cx = G.player.x + G.player.w / 2;
@@ -304,6 +310,7 @@ export class AirplaneGame {
     if (G.bossSpawned) return;
 
     const diff = getDifficulty();
+    // 生成间隔随难度缩短，但设下限——难度再高也不能每一帧都刷
     const spawnRate = Math.max(SPAWN.minRate, SPAWN.baseRate - diff * SPAWN.perDiff);
     if (G.enemySpawnTimer >= spawnRate) {
       G.enemySpawnTimer = 0;
@@ -314,6 +321,8 @@ export class AirplaneGame {
         spawnFormation();
         return;
       }
+      // 敌机种类按分数门槛 + 概率掷骰：分数越高，大机型/精英的"奖池"才开放，
+      // 同一次掷骰从稀有到普通逐级判定（都未中就落到 small 兜底）
       const r = Math.random();
       if (G.score >= SPAWN.gateElite && r < SPAWN.pElite) spawnEnemy('elite');
       else if (G.score >= SPAWN.gateLarge && r < SPAWN.pLarge) spawnEnemy('large');

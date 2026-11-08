@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 桌面保卫战窗口：挂载 src/game/survivor 引擎，承载升级三选一/作弊控制台面板，最小化时自动暂停。
 import { onMounted, onUnmounted, ref } from 'vue';
 import Window from '../components/Window.vue';
 import { SurvivorGame } from '../game/survivor/core';

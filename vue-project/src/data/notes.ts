@@ -1,3 +1,6 @@
+// 文章元数据总表：id/title/date/icon/path/category。
+// id 是全站主键（giscus 评论按 notes/<id> 映射，永不更改）；数组必须保持时间序——
+// 上一篇/下一篇翻页与终端 dir 排序都依赖它。
 export interface Note {
   id: string;
   title: string;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 飞机大战窗口：挂载 src/game 的引擎（画布 + 控制台按钮），窗口最小化时自动暂停。
 import { onMounted, onUnmounted, ref } from 'vue';
 import Window from '../components/Window.vue';
 import { AirplaneGame } from '../game/engine';

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// 文章详情页：正文渲染（Prism 高亮 + 复制按钮）、元信息栏、悬浮 TOC、阅读进度、
+// 上一篇/下一篇导航与 giscus 评论面板。正文按 id 从 articlesIndex 懒加载。
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Prism from 'prismjs';
@@ -50,6 +52,8 @@ const overlayOn = ref(true);
 let scrollerEl: HTMLElement | null = null;
 
 function copyText(text: string): Promise<void> {
+  // 首选异步 Clipboard API；http 环境（非安全上下文）下它不存在，
+  // 退回老式 execCommand 方案：造一个隐形 textarea 选中再复制
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
   return new Promise((resolve, reject) => {
     const ta = document.createElement('textarea');
@@ -107,6 +111,9 @@ function extractToc(): void {
 function tocClick(h: TocItem): void {
   const el = document.getElementById(h.id);
   if (!el || !scrollerEl) return;
+  // 换算"标题在滚动内容里的绝对位置"：
+  //   标题相对视口的位置 - 滚动容器相对视口的位置 = 标题在容器内的可见偏移
+  //   再加上已滚过的距离 scrollTop = 标题在整篇内容里的位置（-10 留一点呼吸空隙）
   const scRect = scrollerEl.getBoundingClientRect();
   const top = el.getBoundingClientRect().top - scRect.top + scrollerEl.scrollTop - 10;
   scrollerEl.scrollTo({ top, behavior: 'smooth' });
@@ -119,6 +126,8 @@ function updateScrollState(): void {
   const max = sc.scrollHeight - sc.clientHeight;
   scrollable.value = max > 4;
   progress.value = max > 4 ? Math.min(1, Math.max(0, sc.scrollTop / max)) : 1;
+  // 当前章节高亮：目录按文档顺序排列，逐个看标题是否已滚过容器顶部下方 96px 的"基准线"，
+  // 最后一个越过基准线的就是当前章节；遇到第一个还没到的就停（后面的必然更远）
   const scRect = sc.getBoundingClientRect();
   let cur = '';
   for (const h of headings.value) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 桌面图标组件：单个图标的渲染与选中/双击交互（整体布局与拖拽落点由 App.vue 统一管理）。
 import { ref } from 'vue';
 
 defineProps<{

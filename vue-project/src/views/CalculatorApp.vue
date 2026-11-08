@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 计算器：Win98 风格四则运算计算器。
 import { ref, onMounted, onUnmounted } from 'vue';
 import Window from '../components/Window.vue';
 import { closeWindows } from '../winNav';

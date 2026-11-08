@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// 通用窗口壳：所有"应用窗口"的容器——标题栏/菜单栏、最小化/最大化/关闭、拖拽与缩放、激活态。
+// 根元素自带 pointer-events-auto（Teleport 多根组件依赖它接收点击），勿删。
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps<{
@@ -236,8 +238,10 @@ const windowStyle = computed(() => {
   };
 });
 
+// 拖动标题栏移动窗口：mousedown 时把"居中定位"切换成"绝对坐标定位"（记住起点），
+// mousemove 监听挂在 document 上——鼠标移出窗口外也能继续拖，mouseup 统一收尾。
 const startDrag = (e: MouseEvent) => {
-  if (isMaximized.value) return;
+  if (isMaximized.value) return;   // 最大化状态下不允许拖动（Win98 行为）
   const el = windowEl.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();
@@ -255,6 +259,8 @@ const onDrag = (e: MouseEvent) => {
   if (!isDragging.value) return;
   const el = windowEl.value;
   if (!el) return;
+  // 边界限制：窗口至少留 60px 宽在屏幕内（防止整个拖丢），顶部不能拖出屏幕，
+  // 底部留 30px 让标题栏始终够得着
   const left = Math.min(
     window.innerWidth - 60,
     Math.max(-(el.offsetWidth - 60), dragOrigLeft + (e.clientX - dragStartX))
