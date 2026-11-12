@@ -1,3 +1,4 @@
+// 游戏通用小工具：矩形碰撞（AABB）、随机数、数值钳制。
 import type { Entity } from './types';
 
 export function aabb(a: Entity, b: Entity): boolean {

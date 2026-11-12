@@ -13,8 +13,11 @@ export const THEMES: Record<DesktopTheme, { name: string; bg: string | null }> =
 };
 
 function load(): DesktopTheme {
-  const v = localStorage.getItem(KEY) as DesktopTheme | null;
-  return v && v in THEMES ? v : 'wallpaper';
+  // localStorage 被浏览器禁用（隐私模式等）时不让模块初始化崩掉，回落默认壁纸
+  try {
+    const v = localStorage.getItem(KEY) as DesktopTheme | null;
+    return v && v in THEMES ? v : 'wallpaper';
+  } catch { return 'wallpaper'; }
 }
 
 export const desktopTheme = ref<DesktopTheme>(load());

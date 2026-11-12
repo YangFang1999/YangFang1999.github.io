@@ -25,12 +25,12 @@
 - **开始菜单** — 左下角经典的 Win98 开始按钮，带有动画弹出菜单，收录全部应用，侧边有 YF-Blog 竖排文字
 - **任务栏** — 正在运行的窗口以任务栏按钮展示，支持点击切换激活
 - **系统托盘** — 音量图标 + 单行时钟，悬停显示完整日期，**点击弹出 Win98 日历**（月份翻页、当日高亮）
-- **屏幕保护程序** — 闲置 60 秒自动触发经典 **3D 管道屏保**，任意输入退出
+- **屏幕保护程序** — 闲置 2 分钟自动触发经典 **3D 管道屏保**，任意输入退出
 - **关机画面** — 经典的 "It is now safe to turn off your computer" 关机界面
 
 ### 📝 技术博客
 
-- **22 篇深度文章** — 从 Java Hello World 到 MySQL 进阶系列、Spring Boot、Docker，每篇都是千字长文
+- **22 篇深度文章** — 从 Java Hello World 到 MySQL 进阶系列、Spring Boot、Docker，技术文章合计约 15.8 万字
 - **7 大分类** — Java · Spring · Database · Frontend · Vue · DevOps · 随笔
 - **代码高亮** — 使用 Prism.js，支持 Java、Bash、SQL 语法高亮
 - **Windows 资源管理器风格浏览** — 地址栏、文件图标、向上导航按钮
@@ -55,7 +55,7 @@
 | 🐧 **桌宠** | QQ 企鹅常驻任务栏！自主漫步、眨眼、跳跃、冒 Win98 气泡说话（QQ 年代梗），可拖拽拎起、点击互动，还能悬浮住下；眼神跟随光标、可抛掷、**能骑在窗口标题栏上**、右键喂小鱼干养心情 |
 | 🖥️ **命令提示符** | 真实可用的 CMD：`dir` 列文章、`open <id>` 打开文章、`start` 启动应用、`neofetch`、`ping`、`matrix` 彩蛋，↑↓ 历史 |
 | ⌨️ **打字练习** | 金山打字通纪念版：中文/英文/代码三模式，实时 WPM/准确率/进度，最佳纪录持久化 |
-| 📺 **屏幕保护程序** | 闲置 60 秒触发经典 3D 管道屏保，任意输入退出 |
+| 📺 **屏幕保护程序** | 闲置 2 分钟触发经典 3D 管道屏保，任意输入退出 |
 
 ### 🐧 桌宠 QQ 企鹅
 
@@ -79,6 +79,7 @@
 - **阅读进度条** —— 视口顶部 Win98 分段蓝色进度条，跟随文章滚动实时推进
 - **文章元信息** —— 图标卡片头部展示日期、分类、正文字数与预计阅读时长（约 400 字/分钟）
 - **上下篇导航** —— 文末 Win98 按钮直达上一篇/下一篇，另有「返回我的文章」
+- **文章评论** —— 基于 Giscus（GitHub Discussions）的浮动评论面板，按文章 id 映射讨论，登录后自动回到原文章；数据保存在本站仓库 Discussions
 
 ### 🛡️ 桌面保卫战（幸存者肉鸽）
 
@@ -115,7 +116,7 @@
 | **Vite 5** | 构建工具，开发服务器秒启动，HMR 极速热更新 |
 | **Vue Router 4** | Hash 模式路由，完美适配 GitHub Pages |
 | **TailwindCSS 3** | 原子化 CSS，自定义 Win98 配色和阴影 |
-| **Prism.js** | 代码块语法高亮 (Java / Bash / SQL) |
+| **Prism.js** | 代码块语法高亮 (Java / Bash / SQL / TypeScript / JS 等) |
 | **Font Awesome 4.7** | 图标库（npm 依赖自托管，无 CDN 外链） |
 | **GitHub Actions** | CI/CD，push 自动构建部署 |
 | **GitHub Pages** | 静态网站托管，免费 HTTPS |
@@ -126,12 +127,14 @@
 vue-project/
 ├── src/
 │   ├── main.ts                 # 应用入口，注册 router 并挂载 + 全局错误蓝屏兜底
-│   ├── App.vue                 # 根组件：桌面壁纸/主题 + 图标拖拽布局 + 右键菜单 + 窗口管理
+│   ├── App.vue                 # 根组件：桌面壁纸/主题 + 图标拖拽布局 + 右键菜单 + 窗口管理（时间线注册表 + 防复活守卫 + 站内 hash 链接委托）
+│   ├── winNav.ts               # 关窗协议：视图通知 App.vue 移除窗口（任务栏时间线模型配套）
+│   ├── giscusCapture.ts        # giscus OAuth 回包捕获（必须在 router 之前执行）
 │   ├── settings.ts             # 桌面主题设置（显示属性，localStorage 持久化）
 │   ├── bsod.ts                 # 蓝屏死机兜底（原生 DOM，Vue 崩溃也能显示）
 │   ├── style.css               # 全局样式：Win98 滚动条 + Prism.js 主题 + 3D 阴影
 │   ├── router/
-│   │   └── index.ts            # 路由配置 (Hash 模式，11 条路由) + 标签标题 + 未知路由兜底
+│   │   └── index.ts            # 路由配置 (Hash 模式，13 条路由 + 未知兜底) + 标签标题
 │   ├── views/                  # 页面级组件（每个"窗口"对应一个 View）
 │   │   ├── Desktop.vue         # 桌面主页 + 首次访问欢迎窗口 (带统计数据)
 │   │   ├── Computer.vue        # "我的电脑" — 磁盘/控制面板/网上邻居
@@ -143,6 +146,7 @@ vue-project/
 │   │   ├── ScreenSaver.vue     # 📺 3D 管道屏保（闲置触发，任意输入退出）
 │   │   ├── AirplaneApp.vue     # ✈️ 飞机大战薄封装（游戏本体在 src/game/）
 │   │   ├── SurvivorApp.vue     # 🛡️ 桌面保卫战薄封装 + 升级三选一面板 + 作弊台
+│   │   ├── MineApp.vue         # 💣 扫雷视图（引擎在 src/game/minesweeper.ts）
 │   │   ├── NotepadApp.vue      # 📝 记事本 (localStorage 持久化)
 │   │   ├── PaintApp.vue        # 🎨 画图 (Canvas + 油漆桶填充算法)
 │   │   └── CalculatorApp.vue   # 🔢 计算器 (键盘 + 鼠标双输入)
@@ -150,6 +154,8 @@ vue-project/
 │   │   ├── Window.vue          # 通用窗口容器：菜单栏 + 系统菜单 + 最小/最大/关闭
 │   │   ├── Taskbar.vue         # 任务栏 + 开始菜单 + 系统托盘时钟 + 日历弹窗
 │   │   ├── DesktopIcon.vue     # 桌面图标：按下缩放效果 + 选中高亮
+│   │   ├── FindDialog.vue      # 🔍 全局查找对话框（Ctrl+K，标题/正文全文检索）
+│   │   ├── ReadComments.vue    # 💬 文章评论面板（Giscus × GitHub Discussions）
 │   │   └── QQPet.vue           # 🐧 QQ 企鹅桌宠（漫步/悬浮/睡觉/拖拽/气泡）
 │   ├── game/                   # 飞机大战游戏引擎（与 UI 解耦的独立模块）
 │   │   ├── engine.ts           # Game 类：delta-time 主循环、HiDPI、输入、失焦暂停
@@ -162,18 +168,20 @@ vue-project/
 │   │   ├── hud.ts              # HUD + 菜单/暂停/结束画面（响应式布局）
 │   │   ├── state.ts            # 全局游戏状态
 │   │   ├── fx.ts               # 粒子爆炸/得分飘字
+│   │   ├── minesweeper.ts      # 💣 扫雷引擎（纯逻辑，无 DOM/Vue）
 │   │   ├── types.ts / utils.ts # 类型定义与工具函数
-│   ├── game/survivor/          # 🛡️ 桌面保卫战引擎（同套模块化模式，12 个文件）
-│   │   ├── core.ts             # SurvivorGame：主循环/升级三选一/拾取/HiDPI
-│   │   ├── config.ts           # 平衡数值 + 波次表 + Boss/精英事件
-│   │   ├── weapons.ts          # 4 武器 × 5 级 + 进化
-│   │   ├── enemies.ts          # 5 敌种 AI/波次/掉落
-│   │   ├── boss.ts             # 蓝屏死神三阶段弹幕
-│   │   ├── sprites.ts          # 光标/病毒/弹窗/宝石等预渲染
-│   │   ├── render.ts / hud.ts  # 桌面背景烘焙 / 实体绘制 / 菜单日历结算
-│   │   ├── state.ts / fx.ts / types.ts
+│   │   └── survivor/           # 🛡️ 桌面保卫战引擎（同套模块化模式，9 个文件）
+│   │       ├── core.ts         # 主循环/升级三选一/拾取/HiDPI/输入
+│   │       ├── config.ts       # 平衡数值 + 波次表 + 精英/Boss 事件
+│   │       ├── weapons.ts      # 4 武器 × 5 级 + 进化
+│   │       ├── enemies.ts      # 5 敌种 AI/波次/掉落 + 蓝屏死神 Boss
+│   │       ├── sprites.ts      # 光标/病毒/弹窗/宝石等预渲染
+│   │       ├── render.ts       # 桌面背景烘焙 / 实体绘制 / 菜单结算画面
+│   │       └── state.ts / fx.ts / types.ts
 │   └── data/
-│       ├── notes.ts            # 文章元数据 (Note 接口定义 + 22 篇文章列表)
+│       ├── notes.ts            # 文章元数据 (Note 接口定义 + 22 篇文章列表，id 即 giscus 评论主键)
+│       ├── categories.ts       # 分类单一来源（显示名/终端顺序/控制面板卡片）
+│       ├── articlesIndex.ts    # 文章共享索引（懒加载缓存/体积/阅读时长/全文搜索）
 │       └── articles/           # 每篇文章正文一个 .ts 文件，路由按需动态加载
 ├── index.html                  # Vite 入口 HTML (SEO meta + favicon + noscript)
 ├── vite.config.ts              # Vite 配置：vendor 代码分割，ES2015 目标
@@ -277,6 +285,8 @@ npx gh-pages -d dist
 
 - 📖 **全站 20 篇技术文章质量升级** —— 逐篇按长文标准重写/扩写补深（随笔除外，原文未动一字；技术文章总量约 7.6 万字 → 15.8 万字）：组合式 API / Pinia / Vue Router / ES6 / 响应式 / Linux / 设计模式 7 篇大幅重写（新增 props drilling 病因、手写迷你 Promise 与 40 行迷你响应式、迭代器与生成器、路由懒加载、sed/awk 三剑客、ssh/systemd/crontab、shell 脚本入门、从 if-else 到策略+工厂的完整重构案例等整章内容）；Redis 补跳表与渐进式 rehash/分布式锁三坑/延迟队列与排行榜实战，Git 补对象模型与三方合并/fork+PR 流程，Java 集合补 HashMap put 全流程/fail-fast/优先队列，Spring Boot 补 IoC 思想根源/自定义 Starter 实战/AOP 切面/MockMvc 测试，Docker 补镜像分层原理/CI 流水线/生产坑表，MySQL 基础补 JOIN 详解/窗口函数/备份权限，IDEA 补自定义模板/三类断点，Vue Migration 补 Vue2→3 破坏性变更对照与渐进迁移路线，Hello World 补包与 classpath/Maven 初见/面试快答；MySQL 系列四篇同步加厚（索引补页分裂与联合索引设计实战、事务补隔离级别实验与加锁规则速查、日志补 FAQ 与生产参数清单、调优补 8s→80ms 真实优化案例）；全站补系列互链（正文站内链接走 router.push 委托）。全部 id 未动，giscus 评论区原样保留
 - 📚 **MySQL 进阶系列上线（4 篇）** —— Database 分类从入门走向进阶，四篇一脉相承：**《MySQL 索引详解 — 从 B+ 树到索引下推》**（候选数据结构逐个淘汰、三层 B+ 树扛 2000 万行的估算、InnoDB 聚簇与 MyISAM 非聚簇差异、回表与覆盖索引、最左前缀、索引下推 ICP、失效清单、自增主键与页分裂）；**《MySQL 事务与锁 — 从 ACID 到 MVCC》**（并发三问题、四大隔离级别、ReadView 与版本链、快照读/当前读与幻读边角、record/gap/next-key 行锁、无索引锁全表、死锁与长事务）；**《MySQL 日志系统 — 一条 UPDATE 的完整旅程》**（undo/redo/binlog 三大日志分工、redo 循环写、binlog 三格式、两阶段提交、一条 UPDATE 的 8 步旅程）；**《MySQL 性能调优与 SQL 优化实战》**（调优金字塔、慢查询定位、EXPLAIN 逐列精读、深分页/JOIN/COUNT 写法优化、前缀索引与区分度）
+- 📝 **代码可读性** —— 全部源码文件补文件级头注释，难懂逻辑块补行内注释（防复活路由守卫的 position 语义、算式递归下降解析器、delta-time 主循环与生成节奏、扫雷泛洪翻开、桌宠抛掷物理、giscus OAuth 回包捕获等）
+- 🐞 **修复** —— 站内 hash 链接（文章互链）点击被防复活守卫误判成历史回退弹回桌面（App.vue 全局委托拦截改走 router.push；浏览器后退/前进在文章间导航现已可用）；任务栏按钮标题错误（「控制面板」显示成「分类」、文章窗口显示成「Note」）
 - ⬆️ 版本号 v2.2 → v2.3
 
 ### v2.2 (2026-10)
