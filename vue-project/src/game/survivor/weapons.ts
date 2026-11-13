@@ -178,6 +178,9 @@ export function updateWeapons(dt: number): void {
     b.life -= dt;
 
     for (const e of G.enemies) {
+      // damageEnemy 对 hp<=0 的尸体是 no-op，但重叠仍会消耗穿透——同帧被范围武器
+      // 杀死的敌人要跳过，别让后到的子弹白白损失 pierce
+      if (e.hp <= 0) continue;
       const dx = e.cx - b.x, dy = e.cy - b.y;
       const rr = e.r + 5;
       if (dx * dx + dy * dy <= rr * rr) {

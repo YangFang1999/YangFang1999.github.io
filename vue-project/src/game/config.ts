@@ -129,6 +129,7 @@ export const BOSS = {
   roamMaxYRatio: 0.55,
   moveChangeMin: 60,
   moveChangeRand: 100,
+  entryDescendSpeed: 3,   // 入场下滑速度（px/帧）：约 30 帧把 Boss 从屏幕上方送进战场
   // 阶段 1：轨道环
   orbitBulletsBase: 6,
   orbitBulletsPerLevel: 2,   // bulletCount = 6 + floor(level / 2)

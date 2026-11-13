@@ -377,7 +377,8 @@ export function collideEnemyAttacks(): void {
 
   if (G.cheatInvincible || G.player.invincible > 0 || G.shieldTimer > 0) return;
   for (const e of G.enemies) {
-    if (e.entryTimer > 0) continue;
+    // 尸体（本帧刚被打死、下一帧才移除）不参与撞机结算——与上方子弹循环的守卫对齐
+    if (e.entryTimer > 0 || e.hp <= 0) continue;
     if (aabbHit(playerBox(), e)) {
       playerHit();
       break;

@@ -70,7 +70,14 @@ onUnmounted(() => {
 // 打字即自动草稿（防抖 500ms）：忘了点保存也不会因刷新/误关丢稿
 watch(textContent, (v) => {
   if (draftTimer) clearTimeout(draftTimer);
-  if (v === committed) return;   // 回到基准值（如新建清空）不标脏、不动草稿
+  if (v === committed) {
+    // 回到基准值（如新建清空、或删回已保存原文）：要把可能已落盘的旧草稿一并清掉，
+    // 否则下次打开时 onMounted 发现 draft !== savedContent，会把用户删掉的文字当草稿"复活"
+    draftTimer = undefined;
+    saved.value = true;
+    try { localStorage.removeItem(KEY_DRAFT); } catch { /* 忽略 */ }
+    return;
+  }
   saved.value = false;
   draftTimer = setTimeout(() => {
     try {

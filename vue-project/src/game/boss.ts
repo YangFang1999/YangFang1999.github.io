@@ -100,6 +100,15 @@ function updateBossMovement(e: Enemy, dt: number, phase: 1 | 2 | 3): void {
   let bossSpeed = BOSS.moveSpeedBase + level * BOSS.moveSpeedPerLevel;
   if (phase === 3) bossSpeed *= BOSS.enrageMoveMult;
 
+  // 入场阶段：从屏幕上方直线下滑进战场（spawnBoss 把 Boss 放在 y = -h - 10）。
+  // 若不单独处理，下面 y<0 的钳制会在首帧把 Boss 夹到顶边——"降临"变成闪现，
+  // 血条也会被画布上缘裁掉一半。下滑足够距离后才交给常规 roam 移动。
+  if (e.entryTimer > 0) {
+    e.y += BOSS.entryDescendSpeed * dt;
+    e.x += Math.sin(G.frameCount * 0.05) * 0.4 * dt;   // 轻微左右摆，入场不显得死板
+    return;
+  }
+
   if (typeof e.moveDirX === 'undefined') e.moveDirX = 0.6;
   if (typeof e.moveDirY === 'undefined') e.moveDirY = 0.6;
   if (typeof e.moveChangeTimer === 'undefined') e.moveChangeTimer = 80;

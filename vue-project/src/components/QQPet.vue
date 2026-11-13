@@ -127,6 +127,7 @@ const lift = ref(0);          // 拖拽过程中的附加高度
 const bottomOverride = ref<number | null>(null); // 飞行/骑窗时的直接高度控制
 const dir = ref(1);
 const moving = ref(false);
+const walkDur = ref(900);   // 本次漫步的位移过渡时长（ms）——必须与漫步耗时一致，否则提前到位还空摇
 const jumping = ref(false);
 const bounce = ref(false);
 const bubble = ref<string | null>(null);
@@ -343,6 +344,7 @@ function startWalk(): void {
   const target = Math.max(8, Math.min(vw - 56, x.value + dir.value * dist));
   dir.value = target >= x.value ? 1 : -1;
   const dur = Math.max(900, dist / 0.045);
+  walkDur.value = dur;   // CSS 过渡时长与漫步同步：走完刚好到位，不会提前停住原地摆动
   x.value = target;
   schedule(dur + 80);
 }
@@ -1053,7 +1055,7 @@ onUnmounted(() => {
     :style="{
       left: x + 'px',
       bottom: (bottomOverride ?? (restBottom + lift)) + 'px',
-      transitionDuration: (flying || riding) ? '0ms' : ((moving && !dragging ? 1200 : 260) + 'ms'),
+      transitionDuration: (flying || riding) ? '0ms' : ((moving && !dragging ? walkDur : 260) + 'ms'),
     }"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"

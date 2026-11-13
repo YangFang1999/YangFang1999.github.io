@@ -3,6 +3,7 @@
 // 暗色遮罩 + 扫描线预渲染，避免每帧几百次 fillRect。
 import { getDifficulty } from './state';
 import { G } from './state';
+import { FIRE, PERM } from './config';
 import { drawSprite, getSprites } from './sprites';
 import { getNextBossKillThreshold } from './boss';
 
@@ -202,7 +203,9 @@ export function drawHUD(ctx: CanvasRenderingContext2D): void {
 
   ctx.fillStyle = '#44ccff';
   ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
-  ctx.fillText(`⚔${G.bulletDamage} 🔥${Math.floor(G.permKills / 3)} ⚡${Math.floor(G.permKills / 5)}`, 10, 60);
+  // 永久成长指示：除数必须与真实机制一致（射速 FIRE.cdPerKills=6 / 移速 PERM.speedPerKills=4），
+  // 此前硬编码 3、5 是旧平衡残留，显示的增长速度失真
+  ctx.fillText(`⚔${G.bulletDamage} 🔥${Math.floor(G.permKills / FIRE.cdPerKills)} ⚡${Math.floor(G.permKills / PERM.speedPerKills)}`, 10, 60);
 
   // Boss 进度 / 警告
   ctx.textAlign = 'right';

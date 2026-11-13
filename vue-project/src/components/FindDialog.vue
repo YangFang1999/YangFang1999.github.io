@@ -81,6 +81,8 @@ watch([nameQ, textQ, catQ], () => {
 watch(() => props.open, (o) => {
   if (!o) return;
   // 居中定位 + 聚焦 + 首次列出全部文件并后台建立全文索引
+  // 聚焦必须在 nextTick 里：输入框在 v-if 内，pre-flush watcher 执行时 DOM 还没挂载，
+  // ref 恒为 null（此前 focus 写在外面，打开查找后键盘毫无反应，必须先点一下输入框）
   nextTick(() => {
     const el = document.getElementById('find-dialog');
     const w = el?.offsetWidth ?? 580;
@@ -89,8 +91,8 @@ watch(() => props.open, (o) => {
       x: Math.max(8, Math.round((window.innerWidth - w) / 2)),
       y: Math.max(8, Math.round((window.innerHeight - h) / 2) - 24),
     };
+    nameInput.value?.focus();
   });
-  nameInput.value?.focus();
   // 只搜元数据（0 下载）；正文索引推迟到用户真的用"包含文字"时才预热
   void runSearch();
 });

@@ -122,10 +122,15 @@ function inputClearEntry() {
 }
 
 function inputSqrt() {
-  const num = parseFloat(currentOperand);
-  if (num < 0) {
+  // 初始 currentOperand 是空串（显示层兜底成 0），parseFloat 得 NaN——
+  // 空值按 0 处理；非数字（如除零后的 'Error'）走 Error 分支并复位输入状态，
+  // 否则显示 NaN 且后续按数字会拼成 "NaN5"
+  const num = parseFloat(currentOperand || '0');
+  if (Number.isNaN(num) || num < 0) {
     display.value = 'Error';
     currentOperand = '0';
+    shouldResetDisplay = true;
+    justPressedEquals = false;
     return;
   }
   currentOperand = parseFloat(Math.sqrt(num).toPrecision(12)).toString();
@@ -133,7 +138,14 @@ function inputSqrt() {
 }
 
 function inputPercent() {
-  const num = parseFloat(currentOperand);
+  const num = parseFloat(currentOperand || '0');
+  if (Number.isNaN(num)) {
+    display.value = 'Error';
+    currentOperand = '0';
+    shouldResetDisplay = true;
+    justPressedEquals = false;
+    return;
+  }
   currentOperand = parseFloat((num / 100).toPrecision(12)).toString();
   updateDisplay();
 }

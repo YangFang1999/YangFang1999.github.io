@@ -131,7 +131,8 @@ const systemMenuItems = computed<MenuItem[]>(() => [
   { label: '还原(<u>R</u>)', disabled: !isMaximized.value || !!props.fixedSize, action: () => { closeSystemMenu(); isMaximized.value = false; } },
   { label: '移动(<u>M</u>)', disabled: true },
   { label: '大小(<u>S</u>)', disabled: true },
-  { label: '最小化(<u>N</u>)', action: () => { closeSystemMenu(); emit('minimize'); } },
+  // 与标题栏按钮同走 handleMinimize（置 isMinimized 才会真正收起窗口；只 emit 父级多半没监听，等于空操作）
+  { label: '最小化(<u>N</u>)', action: () => { closeSystemMenu(); handleMinimize(); } },
   { label: '最大化(<u>X</u>)', disabled: isMaximized.value || !!props.fixedSize, action: () => { closeSystemMenu(); isMaximized.value = true; } },
   { type: 'separator' as const },
   { label: '关闭(<u>C</u>)', shortcut: 'Alt+F4', action: () => { closeSystemMenu(); emit('close'); } },
@@ -242,6 +243,7 @@ const windowStyle = computed(() => {
 // mousemove 监听挂在 document 上——鼠标移出窗口外也能继续拖，mouseup 统一收尾。
 const startDrag = (e: MouseEvent) => {
   if (isMaximized.value) return;   // 最大化状态下不允许拖动（Win98 行为）
+  if (e.button !== 0) return;      // 只认左键：右键/中键按住标题栏不该拖着窗口走
   const el = windowEl.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();

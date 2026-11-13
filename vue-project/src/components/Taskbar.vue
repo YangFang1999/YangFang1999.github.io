@@ -60,6 +60,7 @@ function nextMonth(): void {
 }
 
 function toggleCalendar(): void {
+  isStartMenuOpen.value = false;   // 两个弹出层互斥：开日历时收起开始菜单（Win98 语义）
   if (!calendarOpen.value) {
     const now = new Date();
     viewYear.value = now.getFullYear();
@@ -83,6 +84,7 @@ onUnmounted(() => {
 
 const toggleStartMenu = (e: Event) => {
   e.stopPropagation();
+  calendarOpen.value = false;   // 两个弹出层互斥：开菜单时收起日历
   isStartMenuOpen.value = !isStartMenuOpen.value;
 };
 

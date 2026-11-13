@@ -52,6 +52,10 @@ function resizeCanvas() {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(tempCanvas, 0, 0);
+    // 给 canvas.width 赋值会重置 2D 上下文的全部状态（含线帽），缩放后必须补回来，
+    // 否则铅笔/直线从圆头变方头
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
   }
 }
 

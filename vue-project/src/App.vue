@@ -387,7 +387,9 @@ function resetIdle(): void {
   const onGameRoute = GAME_HASHES.includes(location.hash);
   if (IDLE_MS > 0 && !isShutdown.value && !onGameRoute) {
     idleTimer = setTimeout(() => {
-      if (GAME_HASHES.includes(location.hash)) {
+      // 挂表时在非游戏路由；触发前再核一次——闲置期间切进了游戏页就不弹屏保
+      // （条件此前写反成 includes 才置位，导致屏保在所有页面都永不触发）
+      if (!GAME_HASHES.includes(location.hash)) {
         saverOn.value = true;
       }
     }, IDLE_MS);
