@@ -27,6 +27,7 @@ const articleLoaders: Record<string, () => Promise<{ default: string }>> = {
   'mysql-txn-lock': () => import('./articles/mysql-txn-lock'),
   'mysql-logs': () => import('./articles/mysql-logs'),
   'mysql-tuning': () => import('./articles/mysql-tuning'),
+  'icarus': () => import('./articles/icarus'),
 };
 
 // 分类显示名的单一来源在 ./categories（终端/文章页/控制面板共用），此处仅转出给既有调用方

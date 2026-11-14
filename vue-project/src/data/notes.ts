@@ -34,4 +34,5 @@ export const notes: Note[] = [
   { id: 'mysql-txn-lock', title: 'MySQL 事务与锁：从 ACID 到 MVCC', date: '2026-11-05', icon: 'fa fa-lock', path: '/notes/mysql-txn-lock', category: 'database' },
   { id: 'mysql-logs', title: 'MySQL 日志系统：一条 UPDATE 的完整旅程', date: '2026-11-06', icon: 'fa fa-history', path: '/notes/mysql-logs', category: 'database' },
   { id: 'mysql-tuning', title: 'MySQL 性能调优与 SQL 优化实战', date: '2026-11-07', icon: 'fa fa-wrench', path: '/notes/mysql-tuning', category: 'database' },
+  { id: 'icarus', title: '蜡翼', date: '2026-11-14', icon: 'fa fa-sun-o', path: '/notes/icarus', category: 'essay' },
 ];
